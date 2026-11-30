@@ -112,6 +112,14 @@ when a default namespace is declared: it is minted with `fxe:namespace`. The pre
 to `http://www.w3.org/XML/1998/namespace`, so `xml:lang` gives
 `http://www.w3.org/XML/1998/namespace#lang`.
 
+A document that uses a prefix without declaring it is not namespace-well-formed
+([Prefix Declared](https://www.w3.org/TR/xml-names/#nsc-NSDeclared)). Such a document is
+nevertheless accepted: an element or attribute name with an undeclared prefix `p` takes the
+namespace name formed by the value of [`fxe:namespace`](engine.html#namespace), followed by `ns/`,
+`p` and `/`. With the default namespace, `q:title`, where `q` is not declared, gives
+`http://sparql.xyz/facade-x/data/ns/q/title`. As `/` cannot occur in an XML name, this IRI cannot be
+minted from a name without a namespace name.
+
 </section>
 
 <section id="Elements">
