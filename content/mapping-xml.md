@@ -139,7 +139,9 @@ The content of the element is held by numbered slots, in document order: the fir
 
 A text node is a maximal sequence of character data between two pieces of markup. Character
 references, entity references and CDATA sections are replaced by the characters they stand for
-and are part of the surrounding text node.
+and are part of the surrounding text node. A comment or processing instruction ends a text node,
+although it is otherwise not represented: `<x>a<!-- note -->b</x>` gives two text nodes, `a` and
+`b`, held by `rdf:_1` and `rdf:_2`.
 
 The following are not represented, and do not use up a slot number:
 
