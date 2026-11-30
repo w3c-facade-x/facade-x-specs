@@ -97,6 +97,8 @@ Containers are collections of unique key/value pairs (slots) where:
 the key of the slot is unique in the collection and can be either a number (i.e. `NumberSlot`)
 or a sequence of alphanumeric characters (i.e. `StringSlot`);
 the value can be either a primitive value or another container.
+A slot can also hold an explicit *null*, which records that the source marks the slot as having no
+value (e.g. JSON `null`).
 
 We say that a container `c` *contains* a slot `s` if
 `(c,s)` is in the interpretation of the predicate
@@ -106,6 +108,9 @@ Moreover, we say that a slot `s` *holds* a value
 `(s,v)` (resp. `(s,c)`) is in the interpretation of
 `hasValue` (resp. `hasContainer`).
 In this case we can also say that `v` (resp. `c`) is assigned to a slot.
+We say that a slot `s` *holds null* if `s` is in the interpretation of `holdsNull`.
+Null is not a value: a slot holding null is distinct from a slot that is absent and from a slot
+holding a value such as the empty string.
 
 Finally, we say that a container $c$ *recursively contains* a container
 $c'$ if there exists a sequence
@@ -126,6 +131,7 @@ interpretation of
 `hasSlot(c,s)` links a container to a slot.
 `hasValue(s,v)` links a slot to a value.
 `hasContainer(s,c)` links a slot to a nested container.
+`holdsNull(s)` states that a slot holds an explicit null.
 `includesContainer(ds,c)` associates a data source with its containers.
 
 The first argument of hasSlot is a Container and the second is a Slot.
@@ -144,6 +150,12 @@ The first argument of hasContainer is a slot and the second is a container.
 
 ```math
 \forall s, c .  \mathrm{hasContainer}(s, c) \Rightarrow \mathrm{Slot}(s) \wedge \mathrm{Container}(c) 
+```
+
+The argument of holdsNull is a slot.
+
+```math
+\forall s .  \mathrm{holdsNull}(s) \Rightarrow \mathrm{Slot}(s)
 ```
 
 The first argument of includesContainer is a data source and the second is a container.
@@ -200,7 +212,7 @@ A container cannot belong to more than one data source.
 
 Values must be assigned to a slot.
 Slots must be contained by a single container.
-Slots must hold either a single container or a single value.
+Slots must hold either a single container, a single value, or null.
 There cannot exist a container c and a slot s such that c contains s and s holds c.
 Each container cannot recursively contain itself through a sequence of slots and containers.
 
@@ -222,10 +234,16 @@ Each slot belongs to exactly one container.
 \forall s, c_1, c_2 .  \mathrm{hasSlot}(c_1, s) \wedge \mathrm{hasSlot}(c_2, s) \Rightarrow c_1 = c_2
 ```
 
-Every slot must hold either a container or a value.
+Every slot must hold either a container, a value, or null.
 
 ```math
-\forall s . \exists x. \mathrm{Slot}(s) \Rightarrow  \mathrm{hasContainer}(s, x)  \vee  \mathrm{hasValue}(s, x) 
+\forall s . \exists x. \mathrm{Slot}(s) \Rightarrow  \mathrm{hasContainer}(s, x)  \vee  \mathrm{hasValue}(s, x)  \vee  \mathrm{holdsNull}(s)
+```
+
+A slot that holds null holds neither a container nor a value.
+
+```math
+\forall s, x . \mathrm{holdsNull}(s) \Rightarrow \neg \mathrm{hasContainer}(s, x) \wedge \neg \mathrm{hasValue}(s, x)
 ```
 
 A slot cannot simultaneously hold a container and a value.

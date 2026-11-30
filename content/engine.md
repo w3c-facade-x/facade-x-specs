@@ -144,6 +144,7 @@ same resource and the same mapping options MUST produce isomorphic representatio
 | <span id="namespace"></span>`fxe:namespace` | `xsd:anyURI` | `http://sparql.xyz/facade-x/data/` | Namespace used to mint string-slot properties and types from source keys and tags. |
 | <span id="blank-nodes"></span>`fxe:blank-nodes` | `xsd:boolean` | true | Represent containers as blank nodes. When `false`, container IRIs are minted from `fxe:root`. |
 | <span id="trim-strings"></span>`fxe:trim-strings` | `xsd:boolean` | false | Trim leading and trailing whitespace from string values. |
+| <span id="include-null-values"></span>`fxe:include-null-values` | `xsd:boolean` | true | Represent an explicit null in the source with [`fx:null`](schema.html#null). When `false`, a slot that holds null produces no triple. |
 | <span id="null-string"></span>`fxe:null-string` | `xsd:string` | — | Omit any triple whose object value would equal the given string. |
 | <span id="use-rdfs-member"></span>`fxe:use-rdfs-member` | `xsd:boolean` | false | Use `rdfs:member` in place of `rdf:_1`, `rdf:_2`, … |
 | <span id="annotate-triples-with-slot-keys"></span>`fxe:annotate-triples-with-slot-keys` | `xsd:boolean` | false | Annotate slot triples with their key using `fx:slot-key` (RDF 1.2 triple terms). |
@@ -316,6 +317,13 @@ fxe:blank-nodes a rdf:Property, fxe:Option ;
 fxe:trim-strings a rdf:Property, fxe:Option ;
     rdfs:label "trim-strings" ;
     rdfs:comment "Trim leading and trailing whitespace from string values." ;
+    rdfs:domain fxe:Configuration ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy <http://sparql.xyz/facade-x/engine/> .
+
+fxe:include-null-values a rdf:Property, fxe:Option ;
+    rdfs:label "include-null-values" ;
+    rdfs:comment "Represent an explicit null in the source with fx:null. When false, a slot that holds null produces no triple." ;
     rdfs:domain fxe:Configuration ;
     rdfs:range xsd:boolean ;
     rdfs:isDefinedBy <http://sparql.xyz/facade-x/engine/> .

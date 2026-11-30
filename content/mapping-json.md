@@ -29,7 +29,8 @@ A [JSON text](https://www.rfc-editor.org/rfc/rfc8259#section-2) is a single [val
 `true`, `false`, or `null` [[RFC8259](#bib-rfc8259)]. Objects hold members by name, and arrays hold
 elements by position.
 In Fa&ccedil;ade-X, objects and arrays are containers. Object members are held by string slots and
-array elements by numbered slots. Strings, numbers and booleans are values.
+array elements by numbered slots. Strings, numbers and booleans are values, and `null` is
+represented by [`fx:null`](schema.html#null).
 
 This document applies the [common principles](mappings.html#Principles) of the format mappings.
 
@@ -60,8 +61,10 @@ The typing of numbers follows the decision in
 reference implementation, which types every number as `xsd:decimal` (giving ill-typed literals for
 numbers with an exponent) and writes `-0` as `"0"`.
 
-When `fxe:json.include-null-values` is `true`, the reference implementation represents `null` with
-the IRI `xyz:null`. Whether `null` should have a term in the Schema vocabulary is open.
+The representation of `null` follows the decision in
+[issue #50](https://github.com/w3c-facade-x/facade-x-specs/issues/50). It differs from the reference
+implementation, which omits `null` by default and, when `json.include-null-values` is `true`,
+represents it with the IRI `xyz:null`.
 
 The representation of a top-level string, number or boolean, and the treatment of duplicate member
 names (which [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259#section-4) allows, although names SHOULD be unique), are not yet
@@ -116,6 +119,10 @@ empty member name `""` gives the namespace IRI itself.
 A member whose value is an object or an array holds the container that represents it. An empty
 object gives a container with no slots.
 
+A member whose value is `null` holds null, and is represented by a triple whose object is
+[`fx:null`](schema.html#null): `{"a": null}` gives `xyz:a fx:null`. This keeps `{"a": null}`
+distinct from `{}` and from `{"a": ""}`.
+
 </section>
 
 <section id="Arrays">
@@ -125,8 +132,10 @@ object gives a container with no slots.
 An array is represented by a container. Each element is held by a numbered slot, in the order of the
 array: the first element in `rdf:_1`, the second in `rdf:_2`, and so on.
 
-A `null` element keeps its position: no triple is produced for it, and the following element keeps
-its own index. For example, in `[1, null, 3]` the value `3` is held by `rdf:_3`.
+A `null` element keeps its position: it is held by its numbered slot as `fx:null`. For example,
+`[1, null, 3]` gives `rdf:_2 fx:null`, and the value `3` is held by `rdf:_3`. When
+[`fxe:include-null-values`](engine.html#include-null-values) is `false`, no triple is produced for
+the element, and the following element still keeps its own index.
 
 An element that is an object or an array holds the container that represents it. An empty array
 gives a container with no slots.
@@ -147,7 +156,7 @@ well-typed [[XMLSCHEMA11-2](#bib-xmlschema11-2)]:
 | [number](https://www.rfc-editor.org/rfc/rfc8259#section-6) without an exponent | `xsd:decimal`, with the numeral as written in the source |
 | [number](https://www.rfc-editor.org/rfc/rfc8259#section-6) with an exponent (`exp`) | `xsd:double`, with the numeral as written in the source |
 | `true`, `false` | `xsd:boolean` |
-| `null` | no triple, unless [`fxe:json.include-null-values`](#json.include-null-values) is `true` |
+| `null` | not a literal: the slot holds [`fx:null`](schema.html#null), or produces no triple when [`fxe:include-null-values`](engine.html#include-null-values) is `false` |
 
 Numbers are typed as follows:
 
@@ -179,9 +188,12 @@ These options are terms of the [Engine vocabulary](engine.html) and apply only t
 
 | Term | Range | Default | Description |
 |---|---|---|---|
-| <span id="json.include-null-values"></span>`fxe:json.include-null-values` | `xsd:boolean` | false | Produce a triple for members and elements whose value is `null`. |
 | <span id="json.path"></span>`fxe:json.path` | `xsd:string` | — | A JSONPath query [[RFC9535](#bib-rfc9535)]. The root container holds the nodes selected by the query in numbered slots, in the order they are selected. |
 | <span id="json.literalize"></span>`fxe:json.literalize` | `xsd:string` | — | A member name. The values of members with this name are represented as a single literal holding their JSON text, instead of as containers. |
+
+The generic option [`fxe:include-null-values`](engine.html#include-null-values) controls whether
+`null` is represented. The reference implementation's `json.include-null-values` is deprecated in
+its favour.
 
 The reference implementation accepts several values for `json.path` and `json.literalize` as
 numbered options (`json.path.1`, `json.path.2`, …). Whether this form is kept is open.
@@ -249,6 +261,7 @@ Fa&ccedil;ade-X representation:
        rdf:_2 "two" ;
        rdf:_3 "3.0"^^xsd:decimal ;
        rdf:_4 true ;
+       rdf:_5 fx:null ;
        rdf:_6 [ xyz:key "value" ] ;
        rdf:_7 [ rdf:_1 "nested" ; rdf:_2 "array" ] ;
        rdf:_8 [ ] ;
@@ -258,7 +271,8 @@ Fa&ccedil;ade-X representation:
    <http://sparql.xyz/facade-x/data/key%20with%20spaces> "spaces in key" .
 ```
 
-The `null` element produces no triple, so there is no `rdf:_5`.
+The `null` element is held by `rdf:_5` as `fx:null`. With
+[`fxe:include-null-values`](engine.html#include-null-values) set to `false`, there is no `rdf:_5`.
 
 </section>
 

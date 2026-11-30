@@ -81,7 +81,8 @@ The namespace used for the Fa&ccedil;ade-X Vocabulary is: `http://sparql.xyz/fac
   <a href="#SlotNumber">SlotNumber</a> |
   <a href="#Type">Type</a> |
   <a href="#Value">Value</a> |
-  <a href="#Root">Root</a>
+  <a href="#Root">Root</a> |
+  <a href="#null">null</a>
 </div>
 
 <section class="term" id="Container">
@@ -104,7 +105,7 @@ The namespace used for the Fa&ccedil;ade-X Vocabulary is: `http://sparql.xyz/fac
     <li><strong>IRI:</strong> http://sparql.xyz/facade-x/ns/Slot</li>
     <li><strong>Sub Class Of:</strong> rdfs:Property </li>
     <li><strong>Instances - Domain:</strong> http://sparql.xyz/facade-x/ns/Container </li>
-    <li><strong>Instances - Range:</strong> http://sparql.xyz/facade-x/ns/Container [OR] http://sparql.xyz/facade-x/ns/Value</li>
+    <li><strong>Instances - Range:</strong> http://sparql.xyz/facade-x/ns/Container [OR] http://sparql.xyz/facade-x/ns/Value [OR] {http://sparql.xyz/facade-x/ns/null}</li>
   </ul>
 </div>
 </section>
@@ -117,7 +118,7 @@ The namespace used for the Fa&ccedil;ade-X Vocabulary is: `http://sparql.xyz/fac
     <li><strong>IRI:</strong> http://sparql.xyz/facade-x/ns/SlotNumber</li>
     <li><strong>Sub Class Of:</strong> http://sparql.xyz/facade-x/ns/Slot [AND] rdfs:ContainerMembershipProperty</li>
     <li><strong>Instances - Domain:</strong> http://sparql.xyz/facade-x/ns/Container </li>
-    <li><strong>Instances - Range:</strong> http://sparql.xyz/facade-x/ns/Container [OR] http://sparql.xyz/facade-x/ns/Value</li>
+    <li><strong>Instances - Range:</strong> http://sparql.xyz/facade-x/ns/Container [OR] http://sparql.xyz/facade-x/ns/Value [OR] {http://sparql.xyz/facade-x/ns/null}</li>
     <li><strong>Generator:</strong> rdf:_[cardinal number]</li>
   </ul>
 </div>
@@ -131,7 +132,7 @@ The namespace used for the Fa&ccedil;ade-X Vocabulary is: `http://sparql.xyz/fac
     <li><strong>IRI:</strong> http://sparql.xyz/facade-x/ns/SlotString</li>
     <li><strong>Sub Class Of:</strong> http://sparql.xyz/facade-x/ns/Slot</li>
     <li><strong>Instances - Domain:</strong> http://sparql.xyz/facade-x/ns/Container </li>
-    <li><strong>Instances - Range:</strong> http://sparql.xyz/facade-x/ns/Container [OR] http://sparql.xyz/facade-x/ns/Value</li>
+    <li><strong>Instances - Range:</strong> http://sparql.xyz/facade-x/ns/Container [OR] http://sparql.xyz/facade-x/ns/Value [OR] {http://sparql.xyz/facade-x/ns/null}</li>
     <li><strong>Generator:</strong> xyz:[source string]</li>
   </ul>
 </div>
@@ -170,6 +171,24 @@ The namespace used for the Fa&ccedil;ade-X Vocabulary is: `http://sparql.xyz/fac
     <li><strong>Sub Class Of:</strong> rdfs:Class</li>
   </ul>
 </div>
+</section>
+
+<section class="term" id="null">
+<h3 id="h-null">null</h3>
+<p>An explicit absence of value in the source. It is the object of a slot that
+<a href="metamodel.html">holds null</a>. It is neither a container nor a value, and it is distinct
+from <code>rdf:nil</code>, which denotes the empty list. Format mappings state which source
+constructs are represented with <code>fx:null</code>.</p>
+<div class="tech">
+  <ul>
+    <li><strong>IRI:</strong> http://sparql.xyz/facade-x/ns/null</li>
+    <li><strong>Type:</strong> owl:NamedIndividual</li>
+  </ul>
+</div>
+<pre class="example">
+[] a fx:Root ;
+   xyz:a fx:null .
+</pre>
 </section>
 
 </section>
@@ -227,11 +246,11 @@ Class: fx:Slot
     Annotations:
         rdfs:label "Slot",
         rdfs:comment "The class of slots. Any instance of fx:Slot is a property
-                      with domain fx:Container and range fx:Container or fx:Value."
+                      with domain fx:Container and range fx:Container, fx:Value, or fx:null."
     SubClassOf:
         rdfs:Property,
         rdfs:domain value fx:Container,
-        rdfs:range value (fx:Container or fx:Value)
+        rdfs:range value (fx:Container or fx:Value or {fx:null})
     DisjointWith:
         fx:Container,
         fx:Value,
@@ -291,6 +310,15 @@ Class: fx:Root
         fx:Slot,
         fx:Value,
         fx:Type
+
+
+## Individuals
+
+Individual: fx:null
+    Annotations:
+        rdfs:label "null",
+        rdfs:comment "An explicit absence of value in the source. It is the object of a slot that holds null.
+                      It is neither a container nor a value, and it is distinct from rdf:nil."
 </pre>
 
 </section>
