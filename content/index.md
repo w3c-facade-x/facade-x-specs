@@ -92,7 +92,9 @@ It covers source options (`fxe:location`, `fxe:content`, `fxe:media-type`, …) 
 This document specifies how a Façade-X view of a resource is obtained and queried from within a
 SPARQL query. It defines the `SERVICE` clause, how
 [Engine vocabulary](engine.html) options are supplied in a query (in the service IRI or as triples
-on `fx:properties`), and the use of `rdfs:member` for traversing container members.
+on `fx:properties`), and the use of `rdfs:member` for traversing container members. The `SERVICE`
+IRI scheme, currently `x-sparql-anything:`, is provisional
+([issue #52](https://github.com/w3c-facade-x/facade-x-specs/issues/52)).
 
 </section>
 
